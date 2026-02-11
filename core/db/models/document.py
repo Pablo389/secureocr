@@ -1,10 +1,14 @@
-# core/db/models/document.py
+from __future__ import annotations
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 from sqlalchemy import String, DateTime, Enum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core.db.base import Base
 from core.db.models.enums import DocumentStatus
+
+if TYPE_CHECKING:
+    from core.db.models.job import Job
 
 class Document(Base):
     __tablename__ = "documents"
@@ -19,6 +23,12 @@ class Document(Base):
     checksum_sha256: Mapped[str] = mapped_column(String, nullable=False)
 
     storage_uri_original: Mapped[str] = mapped_column(String, nullable=True)
+
+    jobs: Mapped[list[Job]] = relationship(
+        "Job",
+        back_populates="document",
+        cascade="all, delete-orphan",
+    )
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
