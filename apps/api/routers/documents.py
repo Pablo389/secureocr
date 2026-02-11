@@ -7,6 +7,7 @@ from apps.api.schemas.document import DocumentCreateResponse, DocumentStatusResp
 from core.services.document_service import DocumentService
 from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
+from core.utils.filetype import detect_file_type
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -15,12 +16,15 @@ async def create_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
-    if file.content_type not in ("application/pdf", "image/png", "image/jpeg"):
-        raise HTTPException(status_code=400, detail="Unsupported file type")
+    header = await file.read(16)
+    file_type = detect_file_type(header)
+    if not file_type:
+        raise HTTPException(status_code=400, detail="Unsupported or invalid file type")
 
+    await file.seek(0)
     data = await file.read()
     svc = DocumentService(db)
-    res = svc.create_document(file_bytes=data, doc_type="unknown")
+    res = svc.create_document(file_bytes=data, doc_type=file_type)
     return res
 
 @router.get("/{document_id}", response_model=DocumentStatusResponse)
