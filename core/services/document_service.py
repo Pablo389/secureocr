@@ -2,6 +2,7 @@
 from sqlalchemy.orm import Session
 from core.db.models.document import Document
 from core.db.models.job import Job
+from core.db.models.enums import DocumentStatus, JobStage, JobStatus
 from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
 from core.utils.hashing import sha256_bytes
@@ -18,7 +19,7 @@ class DocumentService:
 
         doc = Document(
             doc_type=doc_type,
-            status="PENDING",
+            status=DocumentStatus.PENDING,
             checksum_sha256=checksum,
             storage_uri_original=original_pdf_path("TEMP"),  # placeholder hasta que tengas id
         )
@@ -29,7 +30,7 @@ class DocumentService:
         self.db.commit()
         self.db.refresh(doc)
 
-        job = Job(document_id=doc.id, stage="INGEST", status="QUEUED")
+        job = Job(document_id=doc.id, stage=JobStage.INGEST, status=JobStatus.QUEUED)
         job = self.jobs.create(job)
 
         # TODO: encolar Celery ingest(doc.id) aquí
