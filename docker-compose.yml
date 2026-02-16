@@ -3,9 +3,9 @@ services:
     image: postgres:16
     container_name: secureocr-db
     environment:
-      POSTGRES_USER: secureocr
-      POSTGRES_PASSWORD: secureocr
-      POSTGRES_DB: secureocr
+      POSTGRES_USER: ${SECUREOCR_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${SECUREOCR_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${SECUREOCR_POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
@@ -14,8 +14,8 @@ services:
     image: minio/minio
     container_name: secureocr-minio
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${SECUREOCR_S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${SECUREOCR_S3_SECRET_KEY}
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"

@@ -1,7 +1,7 @@
 .PHONY: db api tables psql down logs
 
-# Levanta Postgres en Docker
-db:
+# Levanta Postgres y MiniO en Docker
+up:
 	docker compose up -d
 
 # Crea tablas (solo cuando la DB está vacía o cambian modelos)

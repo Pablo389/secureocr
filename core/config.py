@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     APP_NAME: str
     ENV: str  # dev | test | prod
     DATABASE_URL: str
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str
 
     S3_ENDPOINT: str
     S3_ACCESS_KEY: str
