@@ -10,3 +10,9 @@ def detect_file_type(header: bytes) -> AllowedType | None:
     if header.startswith(b"\xff\xd8\xff"):
         return "jpeg"
     return None
+
+content_type_map = {
+        "pdf": "application/pdf",
+        "png": "image/png",
+        "jpeg": "image/jpeg",
+    }

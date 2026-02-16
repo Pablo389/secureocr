@@ -8,8 +8,15 @@ class Settings(BaseSettings):
         env_prefix="SECUREOCR_",
     )
 
-    APP_NAME: str = "secureocr"
-    ENV: str = "dev"  # dev | test | prod
-    DATABASE_URL: str = "postgresql+psycopg2://secureocr:secureocr@localhost:5432/secureocr"
+    APP_NAME: str
+    ENV: str  # dev | test | prod
+    DATABASE_URL: str
+
+    S3_ENDPOINT: str
+    S3_ACCESS_KEY: str
+    S3_SECRET_KEY: str
+    S3_BUCKET: str
+    S3_REGION: str
+    S3_SECURE: bool
 
 settings = Settings()

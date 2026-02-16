@@ -7,6 +7,8 @@ from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
 from core.utils.hashing import sha256_bytes
 from core.storage.paths import original_pdf_path
+from core.storage.s3_client import get_s3_client, ensure_bucket, upload_bytes, build_s3_uri
+from core.config import settings
 
 class DocumentService:
     def __init__(self, db: Session):
@@ -14,19 +16,22 @@ class DocumentService:
         self.documents = DocumentRepo(db)
         self.jobs = JobRepo(db)
 
-    def create_document(self, file_bytes: bytes, doc_type: str = "unknown") -> dict:
+    def create_document(self, file_bytes: bytes, doc_type: str = "unknown", content_type: str | None = None) -> dict:
         checksum = sha256_bytes(file_bytes)
 
         doc = Document(
             doc_type=doc_type,
             status=DocumentStatus.PENDING,
             checksum_sha256=checksum,
-            storage_uri_original=original_pdf_path("TEMP"),  # placeholder hasta que tengas id
         )
         doc = self.documents.create(doc)
 
-        # ahora que tenemos doc.id, actualiza el path real (rápido y pragmático)
-        doc.storage_uri_original = original_pdf_path(doc.id)
+        key = original_pdf_path(doc.id)
+        client = get_s3_client()
+        ensure_bucket(client, settings.S3_BUCKET)
+        upload_bytes(client, settings.S3_BUCKET, key, file_bytes, content_type=content_type)
+
+        doc.storage_uri_original = build_s3_uri(settings.S3_BUCKET, key)
         self.db.commit()
         self.db.refresh(doc)
 
