@@ -6,9 +6,10 @@ from core.db.models.enums import DocumentStatus, JobStage, JobStatus
 from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
 from core.utils.hashing import sha256_bytes
-from core.storage.paths import original_pdf_path
-from core.storage.s3_client import get_s3_client, ensure_bucket, upload_bytes, build_s3_uri
+from core.storage.paths import original_object_key
+from core.storage.s3_client import get_s3_client, upload_bytes, build_s3_uri
 from core.config import settings
+from core.utils.filetype import AllowedType
 
 class DocumentService:
     def __init__(self, db: Session):
@@ -16,7 +17,12 @@ class DocumentService:
         self.documents = DocumentRepo(db)
         self.jobs = JobRepo(db)
 
-    def create_document(self, file_bytes: bytes, doc_type: str = "unknown", content_type: str | None = None) -> dict:
+    def create_document(
+        self,
+        file_bytes: bytes,
+        doc_type: AllowedType,
+        content_type: str | None = None,
+    ) -> dict:
         checksum = sha256_bytes(file_bytes)
 
         doc = Document(
@@ -26,9 +32,8 @@ class DocumentService:
         )
         doc = self.documents.create(doc)
 
-        key = original_pdf_path(doc.id)
+        key = original_object_key(doc.id, doc_type)
         client = get_s3_client()
-        ensure_bucket(client, settings.S3_BUCKET)
         upload_bytes(client, settings.S3_BUCKET, key, file_bytes, content_type=content_type)
 
         doc.storage_uri_original = build_s3_uri(settings.S3_BUCKET, key)

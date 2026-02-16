@@ -6,6 +6,8 @@ from botocore.exceptions import ClientError
 
 from core.config import settings
 
+_bucket_ready = False
+
 def get_s3_client() -> BaseClient:
     return boto3.client(
         "s3",
@@ -21,6 +23,14 @@ def ensure_bucket(client: BaseClient, bucket: str) -> None:
         client.head_bucket(Bucket=bucket)
     except ClientError:
         client.create_bucket(Bucket=bucket)
+
+def ensure_bucket_once() -> None:
+    global _bucket_ready
+    if _bucket_ready:
+        return
+    client = get_s3_client()
+    ensure_bucket(client, settings.S3_BUCKET)
+    _bucket_ready = True
 
 def upload_bytes(
     client: BaseClient,
