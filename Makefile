@@ -12,6 +12,10 @@ tables:
 api:
 	uv run uvicorn apps.api.main:app --reload
 
+# Ejecuta tests
+test:
+	uv run pytest
+
 # Entra a Postgres
 psql:
 	docker compose exec db psql -U secureocr -d secureocr
