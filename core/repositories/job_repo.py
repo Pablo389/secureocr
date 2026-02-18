@@ -9,7 +9,7 @@ class JobRepo:
 
     def create(self, job: Job) -> Job:
         self.db.add(job)
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(job)
         return job
 

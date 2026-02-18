@@ -8,7 +8,7 @@ class DocumentRepo:
 
     def create(self, doc: Document) -> Document:
         self.db.add(doc)
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(doc)
         return doc
 

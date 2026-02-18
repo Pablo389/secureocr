@@ -44,5 +44,8 @@ def upload_bytes(
         extra["ContentType"] = content_type
     client.put_object(Bucket=bucket, Key=key, Body=data, **extra)
 
+def delete_object(client: BaseClient, bucket: str, key: str) -> None:
+    client.delete_object(Bucket=bucket, Key=key)
+
 def build_s3_uri(bucket: str, key: str) -> str:
     return f"s3://{bucket}/{key}"

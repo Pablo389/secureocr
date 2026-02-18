@@ -1,47 +1,16 @@
 from __future__ import annotations
 
+from sqlalchemy import select
+
+from core.db.models.document import Document
 from core.db.models.enums import DocumentStatus, JobStage, JobStatus
+from core.db.models.job import Job
 from core.services import document_service as document_service_module
 
 
-class FakeSession:
-    def __init__(self) -> None:
-        self.commits = 0
-        self.refreshes: list[object] = []
-
-    def commit(self) -> None:
-        self.commits += 1
-
-    def refresh(self, obj: object) -> None:
-        self.refreshes.append(obj)
-
-
-class FakeDocumentRepo:
-    def __init__(self, db: FakeSession) -> None:
-        self.db = db
-        self.created = []
-
-    def create(self, doc):
-        if not getattr(doc, "id", None):
-            doc.id = "doc-123"
-        self.created.append(doc)
-        return doc
-
-
-class FakeJobRepo:
-    def __init__(self, db: FakeSession) -> None:
-        self.db = db
-        self.created = []
-
-    def create(self, job):
-        if not getattr(job, "id", None):
-            job.id = "job-123"
-        self.created.append(job)
-        return job
-
-
-def test_create_document_happy_path(monkeypatch) -> None:
+def test_create_document_happy_path(monkeypatch, db_session) -> None:
     uploads = []
+    deletes = []
 
     def fake_get_s3_client():
         return object()
@@ -56,14 +25,16 @@ def test_create_document_happy_path(monkeypatch) -> None:
             }
         )
 
-    monkeypatch.setattr(document_service_module, "DocumentRepo", FakeDocumentRepo)
-    monkeypatch.setattr(document_service_module, "JobRepo", FakeJobRepo)
+    def fake_delete_object(client, bucket, key):
+        deletes.append({"bucket": bucket, "key": key})
+
     monkeypatch.setattr(document_service_module, "get_s3_client", fake_get_s3_client)
     monkeypatch.setattr(document_service_module, "upload_bytes", fake_upload_bytes)
+    monkeypatch.setattr(document_service_module, "delete_object", fake_delete_object)
     monkeypatch.setattr(document_service_module.settings, "S3_BUCKET", "bucket-1")
+    monkeypatch.setattr(document_service_module.uuid, "uuid4", lambda: "doc-123")
 
-    db = FakeSession()
-    service = document_service_module.DocumentService(db)
+    service = document_service_module.DocumentService(db_session)
 
     result = service.create_document(
         file_bytes=b"payload",
@@ -72,11 +43,7 @@ def test_create_document_happy_path(monkeypatch) -> None:
     )
 
     assert result["document_id"] == "doc-123"
-    assert result["job_id"] == "job-123"
     assert result["status"] == DocumentStatus.PENDING
-
-    assert db.commits == 1
-    assert len(db.refreshes) == 1
 
     assert len(uploads) == 1
     assert uploads[0] == {
@@ -85,10 +52,61 @@ def test_create_document_happy_path(monkeypatch) -> None:
         "data": b"payload",
         "content_type": "application/pdf",
     }
+    assert deletes == []
 
-    created_doc = service.documents.created[0]
+    created_doc = db_session.get(Document, "doc-123")
+    assert created_doc is not None
     assert created_doc.storage_uri_original == "s3://bucket-1/docs/doc-123/original.pdf"
 
-    created_job = service.jobs.created[0]
+    created_job = db_session.execute(select(Job)).scalars().first()
+    assert created_job is not None
+    assert created_job.document_id == "doc-123"
     assert created_job.stage == JobStage.INGEST
     assert created_job.status == JobStatus.QUEUED
+    assert result["job_id"] == created_job.id
+
+
+def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
+    uploads = []
+    deletes = []
+
+    def fake_get_s3_client():
+        return object()
+
+    def fake_upload_bytes(client, bucket, key, data, content_type=None):
+        uploads.append({"bucket": bucket, "key": key})
+
+    def fake_delete_object(client, bucket, key):
+        deletes.append({"bucket": bucket, "key": key})
+
+    class FailingJobRepo:
+        def __init__(self, db) -> None:
+            self.db = db
+
+        def create(self, job):
+            raise RuntimeError("db failure")
+
+    monkeypatch.setattr(document_service_module, "JobRepo", FailingJobRepo)
+    monkeypatch.setattr(document_service_module, "get_s3_client", fake_get_s3_client)
+    monkeypatch.setattr(document_service_module, "upload_bytes", fake_upload_bytes)
+    monkeypatch.setattr(document_service_module, "delete_object", fake_delete_object)
+    monkeypatch.setattr(document_service_module.settings, "S3_BUCKET", "bucket-1")
+    monkeypatch.setattr(document_service_module.uuid, "uuid4", lambda: "doc-123")
+
+    service = document_service_module.DocumentService(db_session)
+
+    try:
+        service.create_document(
+            file_bytes=b"payload",
+            doc_type="pdf",
+            content_type="application/pdf",
+        )
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("Expected RuntimeError to be raised")
+
+    assert uploads == [{"bucket": "bucket-1", "key": "docs/doc-123/original.pdf"}]
+    assert deletes == [{"bucket": "bucket-1", "key": "docs/doc-123/original.pdf"}]
+
+    assert db_session.get(Document, "doc-123") is None

@@ -1,4 +1,5 @@
 # core/services/document_service.py
+import uuid
 from sqlalchemy.orm import Session
 from core.db.models.document import Document
 from core.db.models.job import Job
@@ -7,7 +8,7 @@ from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
 from core.utils.hashing import sha256_bytes
 from core.storage.paths import original_object_key
-from core.storage.s3_client import get_s3_client, upload_bytes, build_s3_uri
+from core.storage.s3_client import get_s3_client, upload_bytes, delete_object, build_s3_uri
 from core.config import settings
 from core.utils.filetype import AllowedType
 
@@ -25,23 +26,27 @@ class DocumentService:
     ) -> dict:
         checksum = sha256_bytes(file_bytes)
 
-        doc = Document(
-            doc_type=doc_type,
-            status=DocumentStatus.PENDING,
-            checksum_sha256=checksum,
-        )
-        doc = self.documents.create(doc)
-
-        key = original_object_key(doc.id, doc_type)
+        doc_id = str(uuid.uuid4())
+        key = original_object_key(doc_id, doc_type)
         client = get_s3_client()
         upload_bytes(client, settings.S3_BUCKET, key, file_bytes, content_type=content_type)
 
-        doc.storage_uri_original = build_s3_uri(settings.S3_BUCKET, key)
-        self.db.commit()
-        self.db.refresh(doc)
+        try:
+            with self.db.begin():
+                doc = Document(
+                    id=doc_id,
+                    doc_type=doc_type,
+                    status=DocumentStatus.PENDING,
+                    checksum_sha256=checksum,
+                    storage_uri_original=build_s3_uri(settings.S3_BUCKET, key),
+                )
+                doc = self.documents.create(doc)
 
-        job = Job(document_id=doc.id, stage=JobStage.INGEST, status=JobStatus.QUEUED)
-        job = self.jobs.create(job)
+                job = Job(document_id=doc.id, stage=JobStage.INGEST, status=JobStatus.QUEUED)
+                job = self.jobs.create(job)
+        except Exception:
+            delete_object(client, settings.S3_BUCKET, key)
+            raise
 
         # TODO: encolar Celery ingest(doc.id) aquí
         return {"document_id": doc.id, "status": doc.status, "job_id": job.id}
