@@ -11,6 +11,7 @@ from core.storage.paths import original_object_key
 from core.storage.s3_client import get_s3_client, upload_bytes, delete_object, build_s3_uri
 from core.config import settings
 from core.utils.filetype import AllowedType
+from apps.worker.celery_app import celery_app
 
 class DocumentService:
     def __init__(self, db: Session):
@@ -48,5 +49,9 @@ class DocumentService:
             delete_object(client, settings.S3_BUCKET, key)
             raise
 
-        # TODO: encolar Celery ingest(doc.id) aquí
+        celery_app.send_task(
+            "apps.worker.tasks.ingest.ingest_task",
+            args=[doc.id, job.id],
+            queue="ingest",
+        )
         return {"document_id": doc.id, "status": doc.status, "job_id": job.id}

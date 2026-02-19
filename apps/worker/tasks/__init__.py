@@ -1,0 +1,1 @@
+from apps.worker.tasks.ingest import ingest_task  # noqa: F401

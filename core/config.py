@@ -22,4 +22,6 @@ class Settings(BaseSettings):
     S3_REGION: str
     S3_SECURE: bool
 
+    REDIS_BROKER_URL: str
+
 settings = Settings()
