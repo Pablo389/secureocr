@@ -18,3 +18,13 @@ class JobStatus(str, Enum):
     RUNNING = "RUNNING"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
+
+class JobEvent(str, Enum):
+    START = "START"
+    SUCCEED = "SUCCEED"
+    FAIL = "FAIL"
+
+class DocumentEvent(str, Enum):
+    START = "START"
+    COMPLETE = "COMPLETE"
+    FAIL = "FAIL"

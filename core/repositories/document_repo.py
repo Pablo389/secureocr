@@ -1,5 +1,6 @@
 # core/repositories/document_repo.py
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from core.db.models.document import Document
 
 class DocumentRepo:
@@ -14,3 +15,11 @@ class DocumentRepo:
 
     def get(self, document_id: str) -> Document | None:
         return self.db.get(Document, document_id)
+    
+    def get_for_update(self, document_id: str):
+        stmt = (
+            select(Document)
+            .where(Document.id == document_id)
+            .with_for_update()
+        )
+        return self.db.execute(stmt).scalar_one_or_none()
