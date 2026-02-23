@@ -8,7 +8,7 @@ PIPELINE_ORDER = [
     JobStage.OCR,
     JobStage.EXTRACT,
     JobStage.VALIDATE,
-    JobStage.OUTPUT,
+    JobStage.EXPORT,
 ]
 
 TASK_BY_STAGE = {
@@ -16,7 +16,7 @@ TASK_BY_STAGE = {
     JobStage.OCR: "apps.worker.tasks.ocr_layout.ocr_layout_task",
     JobStage.EXTRACT: "apps.worker.tasks.extract.extract_task",
     JobStage.VALIDATE: "apps.worker.tasks.validate.validate_task",
-    JobStage.OUTPUT: "apps.worker.tasks.export.export_task",
+    JobStage.EXPORT: "apps.worker.tasks.export.export_task",
 }
 
 QUEUE_BY_STAGE = {
@@ -24,7 +24,7 @@ QUEUE_BY_STAGE = {
     JobStage.OCR: "ocr",
     JobStage.EXTRACT: "extract",
     JobStage.VALIDATE: "validate",
-    JobStage.OUTPUT: "output",
+    JobStage.EXPORT: "export",
 }
 
 def next_stage(current: JobStage) -> JobStage | None:

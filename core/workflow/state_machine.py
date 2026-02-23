@@ -13,7 +13,7 @@ _JOB_TRANSITIONS: dict[tuple[JobStatus, JobEvent], JobStatus] = {
     (JobStatus.FAILED, JobEvent.START): JobStatus.RUNNING,
     (JobStatus.RUNNING, JobEvent.SUCCEED): JobStatus.SUCCEEDED,
     (JobStatus.RUNNING, JobEvent.FAIL): JobStatus.FAILED,
-    # Do we want to add failed -> failed on fail event to allow multiple retries?
+    (JobStatus.FAILED, JobEvent.FAIL): JobStatus.FAILED, # Allow retrying failed jobs
 }
 
 _DOCUMENT_TRANSITIONS: dict[tuple[DocumentStatus, DocumentEvent], DocumentStatus] = {

@@ -13,6 +13,6 @@ def export_task(self, document_id: str, job_id: str) -> None:
         return
 
     try:
-        run_stage(document_id, job_id, JobStage.OUTPUT, _work)
+        run_stage(document_id, job_id, JobStage.EXPORT, _work)
     except Exception as exc:
         raise self.retry(exc=exc)

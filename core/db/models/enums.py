@@ -11,7 +11,7 @@ class JobStage(str, Enum):
     OCR = "OCR"
     EXTRACT = "EXTRACT"
     VALIDATE = "VALIDATE"
-    OUTPUT = "OUTPUT"
+    EXPORT = "EXPORT"
 
 class JobStatus(str, Enum):
     QUEUED = "QUEUED"
