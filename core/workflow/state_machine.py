@@ -13,10 +13,12 @@ _JOB_TRANSITIONS: dict[tuple[JobStatus, JobEvent], JobStatus] = {
     (JobStatus.FAILED, JobEvent.START): JobStatus.RUNNING,
     (JobStatus.RUNNING, JobEvent.SUCCEED): JobStatus.SUCCEEDED,
     (JobStatus.RUNNING, JobEvent.FAIL): JobStatus.FAILED,
+    # Do we want to add failed -> failed on fail event to allow multiple retries?
 }
 
 _DOCUMENT_TRANSITIONS: dict[tuple[DocumentStatus, DocumentEvent], DocumentStatus] = {
     (DocumentStatus.PENDING, DocumentEvent.START): DocumentStatus.PROCESSING,
+    (DocumentStatus.PROCESSING, DocumentEvent.START): DocumentStatus.PROCESSING, # Allow multiple stages to start without completing the document
     (DocumentStatus.PROCESSING, DocumentEvent.FAIL): DocumentStatus.FAILED,
     (DocumentStatus.PROCESSING, DocumentEvent.COMPLETE): DocumentStatus.COMPLETED,
 }

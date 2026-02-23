@@ -13,7 +13,7 @@ api:
 	uv run uvicorn apps.api.main:app --reload
 
 worker:
-	uv run celery -A apps.worker.celery_app:celery_app worker -Q ingest,default -l info
+	uv run celery -A apps.worker.celery_app:celery_app worker -Q ingest,ocr,extract,validate,output,default -l info
 
 # Ejecuta tests
 test:

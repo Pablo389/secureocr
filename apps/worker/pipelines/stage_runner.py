@@ -8,8 +8,17 @@ from core.db.models.enums import JobStatus, DocumentStatus
 from core.db.models.job import Job
 from core.db.models.document import Document
 from core.workflow.state_machine import transition_document, transition_job, JobEvent, DocumentEvent
+from core.db.models.enums import JobStage
+from apps.worker.pipelines.dispatcher import prepare_next_job, enqueue_job_task
 
-def run_stage(document_id: str, job_id: str, work: Callable[[str, str], None]) -> None:
+def run_stage(
+    document_id: str,
+    job_id: str,
+    stage: JobStage,
+    work: Callable[[str, str], None],
+) -> None:
+    next_job_id = None
+    next_job_stage = None
     db = SessionLocal()
     job_repo = JobRepo(db)
     doc_repo = DocumentRepo(db)
@@ -42,6 +51,12 @@ def run_stage(document_id: str, job_id: str, work: Callable[[str, str], None]) -
                 return
 
             transition_job(job, JobEvent.SUCCEED)
+            next_job = prepare_next_job(db, document_id, stage)
+            if next_job is None:
+                transition_document(doc, DocumentEvent.COMPLETE)
+            else:
+                next_job_id = next_job.id
+                next_job_stage = next_job.stage
 
     except Exception as exc:
         with db.begin():
@@ -55,3 +70,6 @@ def run_stage(document_id: str, job_id: str, work: Callable[[str, str], None]) -
 
     finally:
         db.close()
+
+    if next_job_id and next_job_stage:
+        enqueue_job_task(next_job_stage, document_id, next_job_id)

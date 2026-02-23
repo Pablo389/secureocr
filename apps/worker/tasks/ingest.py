@@ -6,6 +6,7 @@ from core.db.session import SessionLocal
 from core.db.models.document import Document
 from core.storage.s3_client import get_s3_client
 from core.config import settings
+from core.db.models.enums import JobStage
 
 @celery_app.task(
     bind=True,
@@ -28,6 +29,6 @@ def ingest_task(self, document_id: str, job_id: str) -> None:
             db.close()
 
     try:
-        run_stage(document_id, job_id, _work)
+        run_stage(document_id, job_id, JobStage.INGEST, _work)
     except Exception as exc:
         raise self.retry(exc=exc)
