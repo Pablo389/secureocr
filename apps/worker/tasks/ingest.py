@@ -1,12 +1,12 @@
-from urllib.parse import urlparse
-
 from apps.worker.celery_app import celery_app
 from apps.worker.pipelines.stage_runner import run_stage
+from core.db.models.enums import JobStage
 from core.db.session import SessionLocal
 from core.db.models.document import Document
-from core.storage.s3_client import get_s3_client
-from core.config import settings
-from core.db.models.enums import JobStage
+from typing import cast, get_args
+
+from core.services.ingest_service import ingest_document
+from core.utils.filetype import AllowedType
 
 @celery_app.task(
     bind=True,
@@ -16,17 +16,17 @@ from core.db.models.enums import JobStage
 )
 def ingest_task(self, document_id: str, job_id: str) -> None:
     def _work(doc_id: str, _job_id: str) -> None:
-        db = SessionLocal()
-        try:
+        with SessionLocal() as db:
             doc = db.get(Document, doc_id)
             if not doc or not doc.storage_uri_original:
                 raise RuntimeError("Missing storage_uri_original")
-            parsed = urlparse(doc.storage_uri_original)
-            key = parsed.path.lstrip("/")
-            client = get_s3_client()
-            client.head_object(Bucket=settings.S3_BUCKET, Key=key)
-        finally:
-            db.close()
+            file_type = doc.doc_type
+
+        allowed = get_args(AllowedType)
+        if file_type not in allowed:
+            raise RuntimeError(f"Unsupported document type: {file_type}")
+
+        ingest_document(document_id=doc_id, file_type=cast(AllowedType, file_type))
 
     try:
         run_stage(document_id, job_id, JobStage.INGEST, _work)

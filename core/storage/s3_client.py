@@ -44,6 +44,10 @@ def upload_bytes(
         extra["ContentType"] = content_type
     client.put_object(Bucket=bucket, Key=key, Body=data, **extra)
 
+def get_bytes(client: BaseClient, bucket: str, key: str) -> bytes:
+    obj = client.get_object(Bucket=bucket, Key=key)
+    return obj["Body"].read()
+
 def delete_object(client: BaseClient, bucket: str, key: str) -> None:
     client.delete_object(Bucket=bucket, Key=key)
 
