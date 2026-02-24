@@ -7,7 +7,7 @@ from apps.api.schemas.document import DocumentCreateResponse, DocumentStatusResp
 from core.services.document_service import DocumentService
 from core.repositories.document_repo import DocumentRepo
 from core.repositories.job_repo import JobRepo
-from core.utils.filetype import detect_file_type, file_type_to_content_type
+from core.utils.filetype import detect_file_type, file_type_to_mime_type
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -27,8 +27,8 @@ async def create_document(
     svc = DocumentService(db)
     res = svc.create_document(
         file_bytes=data,
-        doc_type=file_type,
-        content_type=file_type_to_content_type(file_type),
+        file_type=file_type,
+        mime_type=file_type_to_mime_type(file_type),
     )
     return res
 

@@ -38,8 +38,8 @@ def test_create_document_happy_path(monkeypatch, db_session) -> None:
 
     result = service.create_document(
         file_bytes=b"payload",
-        doc_type="pdf",
-        content_type="application/pdf",
+        file_type="pdf",
+        mime_type="application/pdf",
     )
 
     assert result["document_id"] == "doc-123"
@@ -98,8 +98,8 @@ def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
     try:
         service.create_document(
             file_bytes=b"payload",
-            doc_type="pdf",
-            content_type="application/pdf",
+            file_type="pdf",
+            mime_type="application/pdf",
         )
     except RuntimeError:
         pass

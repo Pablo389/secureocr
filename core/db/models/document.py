@@ -14,7 +14,9 @@ class Document(Base):
     __tablename__ = "documents"
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    doc_type: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
+    document_type: Mapped[str] = mapped_column(String, nullable=False, default="unknown")
+    file_type: Mapped[str] = mapped_column(String, nullable=False)
+    mime_type: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[DocumentStatus] = mapped_column(
         Enum(DocumentStatus),
         nullable=False,

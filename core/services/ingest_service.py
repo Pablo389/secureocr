@@ -15,7 +15,7 @@ from core.storage.paths import (
 )
 from core.storage.s3_client import get_s3_client, get_bytes, upload_bytes, build_s3_uri
 from core.utils.hashing import sha256_bytes
-from core.utils.filetype import AllowedType
+from core.utils.filetype import AllowedFileType
 
 @dataclass
 class IngestResult:
@@ -41,7 +41,7 @@ def _extract_page_text(doc: fitz.Document, page_index: int) -> str:
 def ingest_document(
     *,
     document_id: str,
-    file_type: AllowedType,
+    file_type: AllowedFileType,
     dpi: int = 250,
     store_embedded_text: bool = True,
 ) -> IngestResult:

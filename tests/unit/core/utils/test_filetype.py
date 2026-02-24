@@ -1,7 +1,6 @@
 from core.utils.filetype import (
     detect_file_type,
-    file_type_to_content_type,
-    file_type_to_extension,
+    file_type_to_mime_type,
 )
 
 
@@ -21,13 +20,7 @@ def test_detect_file_type_unknown() -> None:
     assert detect_file_type(b"not a file") is None
 
 
-def test_file_type_to_content_type() -> None:
-    assert file_type_to_content_type("pdf") == "application/pdf"
-    assert file_type_to_content_type("png") == "image/png"
-    assert file_type_to_content_type("jpeg") == "image/jpeg"
-
-
-def test_file_type_to_extension() -> None:
-    assert file_type_to_extension("pdf") == "pdf"
-    assert file_type_to_extension("png") == "png"
-    assert file_type_to_extension("jpeg") == "jpeg"
+def test_file_type_to_mime_type() -> None:
+    assert file_type_to_mime_type("pdf") == "application/pdf"
+    assert file_type_to_mime_type("png") == "image/png"
+    assert file_type_to_mime_type("jpeg") == "image/jpeg"

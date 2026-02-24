@@ -6,7 +6,7 @@ from core.db.models.document import Document
 from typing import cast, get_args
 
 from core.services.ingest_service import ingest_document
-from core.utils.filetype import AllowedType
+from core.utils.filetype import AllowedFileType
 
 @celery_app.task(
     bind=True,
@@ -20,13 +20,13 @@ def ingest_task(self, document_id: str, job_id: str) -> None:
             doc = db.get(Document, doc_id)
             if not doc or not doc.storage_uri_original:
                 raise RuntimeError("Missing storage_uri_original")
-            file_type = doc.doc_type
+            file_type = doc.file_type
 
-        allowed = get_args(AllowedType)
+        allowed = get_args(AllowedFileType)
         if file_type not in allowed:
-            raise RuntimeError(f"Unsupported document type: {file_type}")
+            raise RuntimeError(f"Unsupported file type: {file_type}")
 
-        ingest_document(document_id=doc_id, file_type=cast(AllowedType, file_type))
+        ingest_document(document_id=doc_id, file_type=cast(AllowedFileType, file_type))
 
     try:
         run_stage(document_id, job_id, JobStage.INGEST, _work)

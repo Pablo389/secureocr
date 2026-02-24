@@ -10,7 +10,7 @@ from core.utils.hashing import sha256_bytes
 from core.storage.paths import original_object_key
 from core.storage.s3_client import get_s3_client, upload_bytes, delete_object, build_s3_uri
 from core.config import settings
-from core.utils.filetype import AllowedType
+from core.utils.filetype import AllowedFileType
 from apps.worker.celery_app import celery_app
 
 class DocumentService:
@@ -22,21 +22,24 @@ class DocumentService:
     def create_document(
         self,
         file_bytes: bytes,
-        doc_type: AllowedType,
-        content_type: str | None = None,
+        file_type: AllowedFileType,
+        mime_type: str,
+        document_type: str = "unknown",
     ) -> dict:
         checksum = sha256_bytes(file_bytes)
 
         doc_id = str(uuid.uuid4())
-        key = original_object_key(doc_id, doc_type)
+        key = original_object_key(doc_id, file_type)
         client = get_s3_client()
-        upload_bytes(client, settings.S3_BUCKET, key, file_bytes, content_type=content_type)
+        upload_bytes(client, settings.S3_BUCKET, key, file_bytes, content_type=mime_type)
 
         try:
             with self.db.begin():
                 doc = Document(
                     id=doc_id,
-                    doc_type=doc_type,
+                    document_type=document_type,
+                    file_type=file_type,
+                    mime_type=mime_type,
                     status=DocumentStatus.PENDING,
                     checksum_sha256=checksum,
                     storage_uri_original=build_s3_uri(settings.S3_BUCKET, key),
