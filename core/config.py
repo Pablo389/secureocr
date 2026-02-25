@@ -23,5 +23,6 @@ class Settings(BaseSettings):
     S3_SECURE: bool
 
     REDIS_BROKER_URL: str
+    WORKER_ROLE: str  # "general" or "ocr"
 
 settings = Settings()

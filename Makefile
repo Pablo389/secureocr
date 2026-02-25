@@ -13,7 +13,10 @@ api:
 	uv run uvicorn apps.api.main:app --reload
 
 worker:
-	uv run celery -A apps.worker.celery_app:celery_app worker -Q ingest,ocr,extract,validate,export,default -l info
+	SECUREOCR_WORKER_ROLE=general uv run celery -A apps.worker.celery_app:celery_app worker -Q ingest,extract,validate,export,default -l info
+
+worker-ocr:
+	SECUREOCR_WORKER_ROLE=ocr uv run celery -A apps.worker.celery_app:celery_app worker -Q ocr -P solo -l info
 
 # Ejecuta tests
 test:

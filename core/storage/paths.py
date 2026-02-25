@@ -13,5 +13,8 @@ def ingest_manifest_key(document_id: str) -> str:
 def embedded_text_key(document_id: str) -> str:
     return f"docs/{document_id}/artifacts/embedded_text.json"
 
+def ocr_layout_key(document_id: str) -> str:
+    return f"docs/{document_id}/artifacts/ocr_layout.json"
+
 def final_json_path(document_id: str) -> str:
     return f"docs/{document_id}/outputs/final.json"

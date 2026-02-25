@@ -18,6 +18,7 @@ _JOB_TRANSITIONS: dict[tuple[JobStatus, JobEvent], JobStatus] = {
 
 _DOCUMENT_TRANSITIONS: dict[tuple[DocumentStatus, DocumentEvent], DocumentStatus] = {
     (DocumentStatus.PENDING, DocumentEvent.START): DocumentStatus.PROCESSING,
+    (DocumentStatus.FAILED, DocumentEvent.START): DocumentStatus.PROCESSING,
     (DocumentStatus.PROCESSING, DocumentEvent.START): DocumentStatus.PROCESSING, # Allow multiple stages to start without completing the document
     (DocumentStatus.PROCESSING, DocumentEvent.FAIL): DocumentStatus.FAILED,
     (DocumentStatus.PROCESSING, DocumentEvent.COMPLETE): DocumentStatus.COMPLETED,
