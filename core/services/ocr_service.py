@@ -25,28 +25,11 @@ def run_ocr_layout(document_id: str) -> str:
         page_uri = page["uri"]
         page_key = page_uri.replace(f"s3://{settings.S3_BUCKET}/", "")
         image_bytes = get_bytes(client, settings.S3_BUCKET, page_key)
-        lines, tables = engine.ocr_page(image_bytes)
+        lines = engine.ocr_page(image_bytes)
 
         page_lines = [
             {"text": l.text, "bbox": l.bbox, "conf": l.conf} for l in lines
         ]
-        page_tables = [
-            {
-                "bbox": t.bbox,
-                "cells": [
-                    {
-                        "row": c.row,
-                        "col": c.col,
-                        "text": c.text,
-                        "conf": c.conf,
-                        "bbox": c.bbox,
-                    }
-                    for c in t.cells
-                ],
-            }
-            for t in tables
-        ]
-
         pages_out.append(
             {
                 "page": page["page"],
@@ -54,13 +37,12 @@ def run_ocr_layout(document_id: str) -> str:
                 "height": page.get("height"),
                 "avg_conf": _avg_conf(page_lines),
                 "lines": page_lines,
-                "tables": page_tables,
             }
         )
 
     output = {
         "document_id": document_id,
-        "engine": {"ocr": "paddleocr", "layout": "pp-structure"},
+        "engine": {"ocr": "paddleocr", "layout": None},
         "pages": pages_out,
     }
 

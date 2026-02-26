@@ -1,8 +1,11 @@
 .PHONY: db api tables psql down logs
 
-# Levanta Postgres y MiniO en Docker
+# Levanta Postgres, minio y Redis
 up:
-	docker compose up -d
+	docker compose up -d db redis minio
+
+linux-ocr:
+	docker compose up -d --build worker-ocr
 
 # Crea tablas (solo cuando la DB está vacía o cambian modelos)
 tables:
