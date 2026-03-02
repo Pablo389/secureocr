@@ -12,3 +12,5 @@ wheels/
 .env
 
 diagrams/
+
+.DS_Store

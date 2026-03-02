@@ -1,0 +1,850 @@
+{
+  "$defs": {
+    "AccountInfo": {
+      "properties": {
+        "bank_name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "account_number": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "clabe": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "client_id": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "required": [
+        "bank_name",
+        "account_number",
+        "clabe",
+        "client_id"
+      ],
+      "title": "AccountInfo",
+      "type": "object"
+    },
+    "AuditInfo": {
+      "properties": {
+        "extracted_by": {
+          "default": "ocr+layout",
+          "title": "Extracted By",
+          "type": "string"
+        },
+        "reviewed_by_human": {
+          "default": false,
+          "title": "Reviewed By Human",
+          "type": "boolean"
+        },
+        "pipeline_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pipeline Version"
+        }
+      },
+      "title": "AuditInfo",
+      "type": "object"
+    },
+    "Candidate_Literal__credit____debit___": {
+      "properties": {
+        "value": {
+          "enum": [
+            "credit",
+            "debit"
+          ],
+          "title": "Value",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "Candidate[Literal['credit', 'debit']]",
+      "type": "object"
+    },
+    "Candidate_float_": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "Candidate[float]",
+      "type": "object"
+    },
+    "Candidate_int_": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "Candidate[int]",
+      "type": "object"
+    },
+    "Candidate_str_": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "title": "Candidate[str]",
+      "type": "object"
+    },
+    "Evidence": {
+      "properties": {
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "ExtractedField_Literal__credit____debit___": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                "credit",
+                "debit"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "status": {
+          "default": "missing",
+          "enum": [
+            "extracted",
+            "missing",
+            "ambiguous"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate_Literal__credit____debit___"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "title": "ExtractedField[Literal['credit', 'debit']]",
+      "type": "object"
+    },
+    "ExtractedField_float_": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "status": {
+          "default": "missing",
+          "enum": [
+            "extracted",
+            "missing",
+            "ambiguous"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate_float_"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "title": "ExtractedField[float]",
+      "type": "object"
+    },
+    "ExtractedField_int_": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "status": {
+          "default": "missing",
+          "enum": [
+            "extracted",
+            "missing",
+            "ambiguous"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate_int_"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "title": "ExtractedField[int]",
+      "type": "object"
+    },
+    "ExtractedField_str_": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "status": {
+          "default": "missing",
+          "enum": [
+            "extracted",
+            "missing",
+            "ambiguous"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate_str_"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "title": "ExtractedField[str]",
+      "type": "object"
+    },
+    "HolderInfo": {
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "rfc": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "address_raw": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "required": [
+        "name",
+        "rfc",
+        "address_raw"
+      ],
+      "title": "HolderInfo",
+      "type": "object"
+    },
+    "ReviewInfo": {
+      "properties": {
+        "needs_review": {
+          "default": false,
+          "title": "Needs Review",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "suggested_fields_to_confirm": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Suggested Fields To Confirm",
+          "type": "array"
+        }
+      },
+      "title": "ReviewInfo",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "properties": {
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Name"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mime Type"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Count"
+        }
+      },
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "StatementInfo": {
+      "properties": {
+        "period_start": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "period_end": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "cut_date": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "currency": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "product_name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "required": [
+        "period_start",
+        "period_end",
+        "cut_date",
+        "currency",
+        "product_name"
+      ],
+      "title": "StatementInfo",
+      "type": "object"
+    },
+    "SummaryInfo": {
+      "properties": {
+        "opening_balance": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "closing_balance": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "total_credits_amount": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "total_debits_amount": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "count_credits": {
+          "$ref": "#/$defs/ExtractedField_int_"
+        },
+        "count_debits": {
+          "$ref": "#/$defs/ExtractedField_int_"
+        },
+        "average_balance": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        }
+      },
+      "required": [
+        "opening_balance",
+        "closing_balance",
+        "total_credits_amount",
+        "total_debits_amount",
+        "count_credits",
+        "count_debits",
+        "average_balance"
+      ],
+      "title": "SummaryInfo",
+      "type": "object"
+    },
+    "Transaction": {
+      "properties": {
+        "row_id": {
+          "title": "Row Id",
+          "type": "string"
+        },
+        "operation_date": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "posting_date": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "description": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "reference": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "amount": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "currency": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "balance_after": {
+          "$ref": "#/$defs/ExtractedField_float_"
+        },
+        "type": {
+          "$ref": "#/$defs/ExtractedField_Literal__credit____debit___"
+        },
+        "raw_row_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Row Text"
+        }
+      },
+      "required": [
+        "row_id",
+        "operation_date",
+        "posting_date",
+        "description",
+        "reference",
+        "amount",
+        "currency",
+        "balance_after",
+        "type"
+      ],
+      "title": "Transaction",
+      "type": "object"
+    },
+    "ValidationCheck": {
+      "properties": {
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "warn"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "computed": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Computed"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tolerance"
+        },
+        "details": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Details"
+        }
+      },
+      "required": [
+        "rule",
+        "status"
+      ],
+      "title": "ValidationCheck",
+      "type": "object"
+    },
+    "ValidationInfo": {
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/ValidationCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "ValidationInfo",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "document_type": {
+      "const": "bank_statement",
+      "default": "bank_statement",
+      "title": "Document Type",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "bank_statement.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "pipeline_version": {
+      "title": "Pipeline Version",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceInfo"
+    },
+    "statement": {
+      "$ref": "#/$defs/StatementInfo"
+    },
+    "account": {
+      "$ref": "#/$defs/AccountInfo"
+    },
+    "holder": {
+      "$ref": "#/$defs/HolderInfo"
+    },
+    "summary": {
+      "$ref": "#/$defs/SummaryInfo"
+    },
+    "transactions": {
+      "items": {
+        "$ref": "#/$defs/Transaction"
+      },
+      "title": "Transactions",
+      "type": "array"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationInfo"
+    },
+    "review": {
+      "$ref": "#/$defs/ReviewInfo"
+    },
+    "audit": {
+      "$ref": "#/$defs/AuditInfo"
+    }
+  },
+  "required": [
+    "document_id",
+    "pipeline_version",
+    "source",
+    "statement",
+    "account",
+    "holder",
+    "summary",
+    "transactions"
+  ],
+  "title": "BankStatementV1",
+  "type": "object"
+}
