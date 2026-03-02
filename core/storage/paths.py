@@ -19,5 +19,11 @@ def ocr_layout_key(document_id: str) -> str:
 def extraction_key(document_id: str) -> str:
     return f"docs/{document_id}/outputs/extraction.json"
 
+def validated_key(document_id: str) -> str:
+    return f"docs/{document_id}/outputs/validated.json"
+
+def validation_report_key(document_id: str) -> str:
+    return f"docs/{document_id}/artifacts/validation_report.json"
+
 def final_json_path(document_id: str) -> str:
     return f"docs/{document_id}/outputs/final.json"
