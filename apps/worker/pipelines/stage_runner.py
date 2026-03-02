@@ -37,7 +37,8 @@ def run_stage(
                 return
 
             transition_job(job, JobEvent.START)
-            transition_document(doc, DocumentEvent.START)
+            if doc.status != DocumentStatus.NEEDS_REVIEW:
+                transition_document(doc, DocumentEvent.START)
 
         work(document_id, job_id)
 
@@ -53,7 +54,8 @@ def run_stage(
             transition_job(job, JobEvent.SUCCEED)
             next_job = prepare_next_job(db, document_id, stage)
             if next_job is None:
-                transition_document(doc, DocumentEvent.COMPLETE)
+                if doc.status == DocumentStatus.PROCESSING:
+                    transition_document(doc, DocumentEvent.COMPLETE)
             else:
                 next_job_id = next_job.id
                 next_job_stage = next_job.stage

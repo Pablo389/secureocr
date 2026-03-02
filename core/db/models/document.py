@@ -18,7 +18,7 @@ class Document(Base):
     file_type: Mapped[str] = mapped_column(String, nullable=False)
     mime_type: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[DocumentStatus] = mapped_column(
-        Enum(DocumentStatus),
+        Enum(DocumentStatus, name="documentstatus"),
         nullable=False,
         default=DocumentStatus.PENDING,
     )

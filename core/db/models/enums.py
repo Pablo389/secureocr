@@ -3,6 +3,7 @@ from enum import Enum
 class DocumentStatus(str, Enum):
     PENDING = "PENDING"
     PROCESSING = "PROCESSING"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
 
@@ -28,3 +29,4 @@ class DocumentEvent(str, Enum):
     START = "START"
     COMPLETE = "COMPLETE"
     FAIL = "FAIL"
+    NEEDS_REVIEW = "NEEDS_REVIEW"

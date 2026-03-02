@@ -10,6 +10,7 @@ from core.db.models.document import Document
 
 _JOB_TRANSITIONS: dict[tuple[JobStatus, JobEvent], JobStatus] = {
     (JobStatus.QUEUED, JobEvent.START): JobStatus.RUNNING,
+    (JobStatus.QUEUED, JobEvent.FAIL): JobStatus.FAILED,
     (JobStatus.FAILED, JobEvent.START): JobStatus.RUNNING,
     (JobStatus.RUNNING, JobEvent.SUCCEED): JobStatus.SUCCEEDED,
     (JobStatus.RUNNING, JobEvent.FAIL): JobStatus.FAILED,
@@ -22,6 +23,7 @@ _DOCUMENT_TRANSITIONS: dict[tuple[DocumentStatus, DocumentEvent], DocumentStatus
     (DocumentStatus.PROCESSING, DocumentEvent.START): DocumentStatus.PROCESSING, # Allow multiple stages to start without completing the document
     (DocumentStatus.PROCESSING, DocumentEvent.FAIL): DocumentStatus.FAILED,
     (DocumentStatus.PROCESSING, DocumentEvent.COMPLETE): DocumentStatus.COMPLETED,
+    (DocumentStatus.PROCESSING, DocumentEvent.NEEDS_REVIEW): DocumentStatus.NEEDS_REVIEW,
 }
 
 def transition_job(job: Job, event: JobEvent, error: str | None = None) -> None:
