@@ -28,6 +28,7 @@ services:
     ports:
       - "6379:6379"
   worker-ocr:
+    platform: linux/amd64
     restart: unless-stopped
     build:
       context: .
@@ -37,6 +38,8 @@ services:
       - redis
       - db
       - minio
+    volumes:
+      - paddleocr_cache:/root/.paddleocr
     environment:
       SECUREOCR_DATABASE_URL: postgresql+psycopg2://${SECUREOCR_POSTGRES_USER}:${SECUREOCR_POSTGRES_PASSWORD}@db:5432/${SECUREOCR_POSTGRES_DB}
       SECUREOCR_APP_NAME: secureocr
@@ -52,10 +55,16 @@ services:
       SECUREOCR_S3_REGION: ${SECUREOCR_S3_REGION}
       SECUREOCR_S3_SECURE: ${SECUREOCR_S3_SECURE}
       SECUREOCR_WORKER_ROLE: ocr
+      PADDLEOCR_HOME: /root/.paddleocr
 
       # opcional: reduce checks de internet si aplica
       PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "True"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      KMP_BLOCKTIME: "0"
+      FLAGS_use_mkldnn: "0"
 
 volumes:
   pgdata:
   minio_data:
+  paddleocr_cache:
