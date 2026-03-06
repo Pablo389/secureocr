@@ -24,6 +24,7 @@ from core.db.base import Base
 # IMPORTANTE: importar modelos para que queden registrados en Base.metadata
 from core.db.models.document import Document  # noqa
 from core.db.models.job import Job  # noqa
+from core.db.models.extraction import Extraction  # noqa
 
 target_metadata = Base.metadata
 
