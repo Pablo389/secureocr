@@ -21,6 +21,10 @@ class JobRepo:
         stmt = select(Job).where(Job.document_id == document_id).order_by(Job.created_at.desc()).limit(1)
         return self.db.execute(stmt).scalars().first()
 
+    def list_for_document(self, document_id: str) -> list[Job]:
+        stmt = select(Job).where(Job.document_id == document_id).order_by(Job.created_at.asc())
+        return list(self.db.execute(stmt).scalars().all())
+
     def get_for_update(self, job_id: str):
         stmt = (
             select(Job)

@@ -53,3 +53,10 @@ def delete_object(client: BaseClient, bucket: str, key: str) -> None:
 
 def build_s3_uri(bucket: str, key: str) -> str:
     return f"s3://{bucket}/{key}"
+
+def generate_presigned_get(client: BaseClient, bucket: str, key: str, expires_in: int = 900) -> str:
+    return client.generate_presigned_url(
+        "get_object",
+        Params={"Bucket": bucket, "Key": key},
+        ExpiresIn=expires_in,
+    )
