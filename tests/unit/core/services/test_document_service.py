@@ -11,6 +11,7 @@ from core.services import document_service as document_service_module
 def test_create_document_happy_path(monkeypatch, db_session) -> None:
     uploads = []
     deletes = []
+    tasks = []
 
     def fake_get_s3_client():
         return object()
@@ -28,11 +29,15 @@ def test_create_document_happy_path(monkeypatch, db_session) -> None:
     def fake_delete_object(client, bucket, key):
         deletes.append({"bucket": bucket, "key": key})
 
+    def fake_send_task(name, args, queue):
+        tasks.append({"name": name, "args": args, "queue": queue})
+
     monkeypatch.setattr(document_service_module, "get_s3_client", fake_get_s3_client)
     monkeypatch.setattr(document_service_module, "upload_bytes", fake_upload_bytes)
     monkeypatch.setattr(document_service_module, "delete_object", fake_delete_object)
     monkeypatch.setattr(document_service_module.settings, "S3_BUCKET", "bucket-1")
     monkeypatch.setattr(document_service_module.uuid, "uuid4", lambda: "doc-123")
+    monkeypatch.setattr(document_service_module.celery_app, "send_task", fake_send_task)
 
     service = document_service_module.DocumentService(db_session)
 
@@ -40,6 +45,7 @@ def test_create_document_happy_path(monkeypatch, db_session) -> None:
         file_bytes=b"payload",
         file_type="pdf",
         mime_type="application/pdf",
+        document_type="invoice",
     )
 
     assert result["document_id"] == "doc-123"
@@ -53,9 +59,19 @@ def test_create_document_happy_path(monkeypatch, db_session) -> None:
         "content_type": "application/pdf",
     }
     assert deletes == []
+    assert tasks == [
+        {
+            "name": "apps.worker.tasks.ingest.ingest_task",
+            "args": ["doc-123", result["job_id"]],
+            "queue": "ingest",
+        }
+    ]
 
     created_doc = db_session.get(Document, "doc-123")
     assert created_doc is not None
+    assert created_doc.document_type == "invoice"
+    assert created_doc.file_type == "pdf"
+    assert created_doc.mime_type == "application/pdf"
     assert created_doc.storage_uri_original == "s3://bucket-1/docs/doc-123/original.pdf"
 
     created_job = db_session.execute(select(Job)).scalars().first()
@@ -69,6 +85,7 @@ def test_create_document_happy_path(monkeypatch, db_session) -> None:
 def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
     uploads = []
     deletes = []
+    tasks = []
 
     def fake_get_s3_client():
         return object()
@@ -78,6 +95,9 @@ def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
 
     def fake_delete_object(client, bucket, key):
         deletes.append({"bucket": bucket, "key": key})
+
+    def fake_send_task(name, args, queue):
+        tasks.append({"name": name, "args": args, "queue": queue})
 
     class FailingJobRepo:
         def __init__(self, db) -> None:
@@ -92,6 +112,7 @@ def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
     monkeypatch.setattr(document_service_module, "delete_object", fake_delete_object)
     monkeypatch.setattr(document_service_module.settings, "S3_BUCKET", "bucket-1")
     monkeypatch.setattr(document_service_module.uuid, "uuid4", lambda: "doc-123")
+    monkeypatch.setattr(document_service_module.celery_app, "send_task", fake_send_task)
 
     service = document_service_module.DocumentService(db_session)
 
@@ -100,6 +121,7 @@ def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
             file_bytes=b"payload",
             file_type="pdf",
             mime_type="application/pdf",
+            document_type="invoice",
         )
     except RuntimeError:
         pass
@@ -108,5 +130,6 @@ def test_create_document_failure_deletes_s3(monkeypatch, db_session) -> None:
 
     assert uploads == [{"bucket": "bucket-1", "key": "docs/doc-123/original.pdf"}]
     assert deletes == [{"bucket": "bucket-1", "key": "docs/doc-123/original.pdf"}]
+    assert tasks == []
 
     assert db_session.get(Document, "doc-123") is None
