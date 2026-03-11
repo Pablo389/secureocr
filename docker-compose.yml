@@ -27,6 +27,56 @@ services:
     container_name: secureocr-redis
     ports:
       - "6379:6379"
+  api:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: secureocr-api
+    depends_on:
+      - db
+      - redis
+      - minio
+    ports:
+      - "8000:8000"
+    environment:
+      SECUREOCR_DATABASE_URL: postgresql+psycopg2://${SECUREOCR_POSTGRES_USER}:${SECUREOCR_POSTGRES_PASSWORD}@db:5432/${SECUREOCR_POSTGRES_DB}
+      SECUREOCR_APP_NAME: secureocr
+      SECUREOCR_ENV: dev
+      SECUREOCR_POSTGRES_USER: ${SECUREOCR_POSTGRES_USER}
+      SECUREOCR_POSTGRES_PASSWORD: ${SECUREOCR_POSTGRES_PASSWORD}
+      SECUREOCR_POSTGRES_DB: ${SECUREOCR_POSTGRES_DB}
+      SECUREOCR_REDIS_BROKER_URL: redis://redis:6379/0
+      SECUREOCR_S3_ENDPOINT: http://minio:9000
+      SECUREOCR_S3_ACCESS_KEY: ${SECUREOCR_S3_ACCESS_KEY}
+      SECUREOCR_S3_SECRET_KEY: ${SECUREOCR_S3_SECRET_KEY}
+      SECUREOCR_S3_BUCKET: ${SECUREOCR_S3_BUCKET}
+      SECUREOCR_S3_REGION: ${SECUREOCR_S3_REGION}
+      SECUREOCR_S3_SECURE: ${SECUREOCR_S3_SECURE}
+  worker-general:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    container_name: secureocr-worker-general
+    depends_on:
+      - db
+      - redis
+      - minio
+    environment:
+      SECUREOCR_DATABASE_URL: postgresql+psycopg2://${SECUREOCR_POSTGRES_USER}:${SECUREOCR_POSTGRES_PASSWORD}@db:5432/${SECUREOCR_POSTGRES_DB}
+      SECUREOCR_APP_NAME: secureocr
+      SECUREOCR_ENV: dev
+      SECUREOCR_POSTGRES_USER: ${SECUREOCR_POSTGRES_USER}
+      SECUREOCR_POSTGRES_PASSWORD: ${SECUREOCR_POSTGRES_PASSWORD}
+      SECUREOCR_POSTGRES_DB: ${SECUREOCR_POSTGRES_DB}
+      SECUREOCR_REDIS_BROKER_URL: redis://redis:6379/0
+      SECUREOCR_S3_ENDPOINT: http://minio:9000
+      SECUREOCR_S3_ACCESS_KEY: ${SECUREOCR_S3_ACCESS_KEY}
+      SECUREOCR_S3_SECRET_KEY: ${SECUREOCR_S3_SECRET_KEY}
+      SECUREOCR_S3_BUCKET: ${SECUREOCR_S3_BUCKET}
+      SECUREOCR_S3_REGION: ${SECUREOCR_S3_REGION}
+      SECUREOCR_S3_SECURE: ${SECUREOCR_S3_SECURE}
+      SECUREOCR_WORKER_ROLE: general
+    command: ["uv", "run", "celery", "-A", "apps.worker.celery_app:celery_app", "worker", "-Q", "ingest,extract,validate,export,default", "-l", "info"]
   worker-ocr:
     platform: linux/amd64
     restart: unless-stopped
